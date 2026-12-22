@@ -255,6 +255,22 @@ noise('radio-corridor','Два радіоприймачі',3,'З двох бок
 noise('footsteps-empty','Кроки в порожньому коридорі',3,'Лунають кроки; лавка, рослина, взуття й килимок зникли, хоча ніякого мешканця не видно.','footsteps',0,s=>['bench','plant','mat','shoes'].forEach(id=>hide(s,id)));
 noise('whisper-door','Ти вже вдома',3,'Чути шепіт; на лівих дальніх дверях замість номера великий напис «ТИ ВДОМА».','whisper',-1,s=>D(s,'l3',{label:'ТИ ВДОМА',symbol:'⌂'}));
 noise('chime-lift','Кнопки як годинник',2,'Чутно дзвін ліфта, усі кнопки панелі показують час 23:41.','chime',0,s=>s.elevator.buttons='23:41 23:41 23:41');
+/* Eight authored supernatural encounters. Their initial geometry and lore are
+ * canonical; the engine owns time, movement, sight and safe-lift boundary rules.
+ * A normal floor never receives any of these entities. */
+const monster=(id,title,desc,x,z,color,scale,pose,rule,hint,decorate)=>presence('monster-'+id,title,3,desc,s=>{
+ s.entity={kind:'monster',monsterId:id,x,z,color,scale,pose,rule,hint};
+ s.tags.push('monster');
+ if(decorate)decorate(s);
+});
+monster('faceless','Безликий сусід','Біля дальніх дверей стояв сусід у старому пальті, але там, де мало бути обличчя, — гладка бліда поверхня. Він завмирає під поглядом і наближається, коли його не бачать.',-.25,9.50,'#655f56',1.02,'standing','unseen','Поки дивишся на нього, він не рухається. Відступай обличчям до нього.');
+monster('stair','Довгий зі сходів','Над поручнями сходової клітки схилився неприродно високий силует з вузькими плечима. Він переслідує лише того, хто біжить; спокійний крок залишає його нерухомим.',1.45,10.70,'#343e39',1.43,'lean','running','Не біжи. Іди спокійно, не набираючи швидкості.');
+monster('crawler','Той, хто повзе','Низька, неприродно зігнута постать лежить у тіні біля підлоги й повзе за променем ліхтарика. Вимкнений ліхтар позбавляє її орієнтира.',.82,8.10,'#5a5452',.91,'crawl','beam','Вимкни ліхтарик, щойно помітиш цю постать; вона йде за світлом.');
+monster('doorman','Сторож дверей','Біля середньої лівої квартири стоїть зігнута постать зі зв’язкою ключів. Вона стереже саме цей поріг і підходить, тільки якщо наблизитися до неї. Тримайтеся протилежного боку.',-1.47,6.55,'#67553e',1.09,'guard','near','Не наближайся до дверей, які він стереже. Обходь протилежним боком.',s=>D(s,'l2',{open:true,symbol:'○'}));
+monster('mimic','Наслідувач','Майже позаду виявилася постать, силует якої нагадує ваш власний. Вона повторює напрям і повільно скорочує відстань, доки ви блукаєте коридором. Не зволікай із поверненням до ліфта.',.82,.70,'#59686e',1.00,'mimic','following','Він з’являється позаду. Не стій на місці поза безпечною зоною; повернись до ліфта.');
+monster('chalk','Крейдяна постать','На зеленій стіні біля останньої квартири ожив блідий силует, ніби намальований крейдою. У темряві він наближається, а промінь ліхтарика змушує його відступати.',-1.22,9.20,'#d2cbbb',1.10,'rigid','darkness','Тримай постать у світлі ліхтарика. У темряві вона наближається.',s=>add(s,'chalk-mark','handprint',-2.10,8.92,{y:1.55,color:'#ddd8c7',scale:1.25}));
+monster('elevator','Пасажир без поверху','Вузька постать у вицвілій формі чекає біля ліфта й тримається поруч із дверима. Вона не переступає межі освітленої безпечної зони та не заважає скористатися кнопками.',1.55,2.68,'#767b69',1.0,'waiting','wait','Ліфтова зона безпечна. Не підходь до пасажира збоку, а прямуй до кнопок.',s=>{s.elevator.number='—';s.elevator.open=true});
+monster('reflection','Друге відображення','У дзеркалі з’явився другий силует, а потім його бліда копія проступила біля стіни. Якщо дивитися на неї надто довго, вона починає наближатися. Відведи погляд і прямуй назад.',-1.52,5.04,'#979a90',1.04,'mirror','stare','Не вдивляйся надто довго. Відведи погляд від цієї постаті й відступай.',s=>s.mirror={mode:'double',label:''});
 const clues={
  'note-7':{id:'note-7',title:'Записка з сьомого поверху',body:'Якщо звичне змінилося, ліфт підіймає тебе до виходу. Якщо все на місці, спускайся. Не довіряй номеру на табло.',x:-1.38,z:2.38},
  'photograph':{id:'photograph',title:'Пожовкла світлина',body:'На світлині той самий під’їзд, але навколо ліфта стоять люди, яких ніхто вже не пам’ятає. Число 13 написано на звороті.',x:1.50,z:5.26},
@@ -286,7 +302,11 @@ function pick(seed=0,unseen,recent){
  let safe=pool.filter(a=>!excluded.has(a.id));if(safe.length)pool=safe;
  return pool.length?pool[seedHash(seed)%pool.length]:null;
 }
-const api=Object.freeze({anomalies:Object.freeze(anomalies),categories:Object.freeze({...cat}),clues:Object.freeze(clues),baseline,makeScene,pick,seedHash});
+const monsters=Object.freeze(anomalies.filter(a=>a.id.startsWith('monster-')).map(a=>{
+ const e=makeScene(13,a.id).entity;
+ return Object.freeze({id:a.id,monsterId:e.monsterId,title:a.title,description:a.description,hint:e.hint,rule:e.rule,category:a.category,severity:a.severity});
+}));
+const api=Object.freeze({anomalies:Object.freeze(anomalies),monsters,categories:Object.freeze({...cat}),clues:Object.freeze(clues),baseline,makeScene,pick,seedHash});
 if(typeof window!=='undefined')window.FLOOR13_DATA=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })();

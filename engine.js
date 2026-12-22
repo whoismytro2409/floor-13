@@ -6,6 +6,18 @@ const int=(n,f=0,a=0,b=1000000)=>clamp(Math.trunc(finite(n,f)),a,b);
 const str=(v,max=200)=>typeof v==='string'?v.slice(0,max):'';
 const cleanMode=m=>m==='endless'?'endless':'story';
 const SPAWN={x:0,z:1,yaw:0,pitch:0};
+const MONSTERS={
+ faceless:{speed:1.22,range:7.6,damage:15,hint:'Не відводь погляд від безликого.'},
+ stair:{speed:1.42,range:7.4,damage:17,hint:'Йди повільно. Він реагує на біг.'},
+ crawler:{speed:1.28,range:7.5,damage:14,hint:'Відверни ліхтар або вимкни його.'},
+ doorman:{speed:1.03,range:2.0,damage:13,hint:'Тримайся подалі від дверей та постаті.'},
+ mimic:{speed:1.32,range:9.5,damage:15,hint:'Озирнися. Не дозволяй йому підкрастися.'},
+ chalk:{speed:1.13,range:8.0,damage:14,hint:'Увімкни ліхтарик — темрява допомагає йому.'},
+ elevator:{speed:0,range:1.85,damage:12,hint:'Не стій біля нього; ліфт — безпечне місце.'},
+ reflection:{speed:1.08,range:4.4,damage:14,hint:'Не вдивляйся в постать надто довго.'}
+};
+const monsterId=id=>typeof id==='string'&&id.startsWith('monster-')&&Object.hasOwn(MONSTERS,id.slice(8))?id.slice(8):null;
+const safeZone=p=>p.z<=2.15;
 const CLUES=[
  {id:'note-7',title:'Записка мешканця',body:'«Якщо все на своєму місці — спускайся. Якщо щось змінилося — повертайся нагору. Я вчився надто довго».'},
  {id:'photograph',title:'Стара фотографія',body:'На звороті фотографії: «Сьомий поверх, 1989. Тринадцятого тут ніколи не було».'},
@@ -37,7 +49,7 @@ function create(saved={},options={}){
  let raw=parseSaved(saved),source=raw.v===1?raw:{},persisted=source.run&&typeof source.run==='object'?source.run:{};
  let baseSeed=options.seed!==undefined?seedOf(options.seed):Number.isFinite(source.seed)?seedOf(source.seed):seedOf();
  let events=[],walking=0,secondFraction=0;
- const state={status:'title',mode:cleanMode(options.mode||persisted.mode),scene:null,player:{...SPAWN},floor:13,round:0,stability:100,correct:0,mistakes:0,streak:0,clues:[],clueDetails:[],found:uniq(source.found,clueIds),seen:[],gallery:uniq(source.gallery,anomalyIds),endings:uniq(source.endings,endingIds),ending:null,lastFeedback:null,stats:statsOf(source.stats),settings:settingsOf(source.settings),runSeed:mix(baseSeed,0),sceneSeed:0,anomalyId:null,clueId:null,normalRun:0,anomalyRun:0,cycles:0,runSeconds:0,inspected:[]};
+ const state={status:'title',mode:cleanMode(options.mode||persisted.mode),scene:null,player:{...SPAWN},floor:13,round:0,stability:100,correct:0,mistakes:0,streak:0,clues:[],clueDetails:[],found:uniq(source.found,clueIds),seen:[],gallery:uniq(source.gallery,anomalyIds),endings:uniq(source.endings,endingIds),ending:null,lastFeedback:null,stats:statsOf(source.stats),settings:settingsOf(source.settings),runSeed:mix(baseSeed,0),sceneSeed:0,anomalyId:null,clueId:null,normalRun:0,anomalyRun:0,cycles:0,runSeconds:0,inspected:[],threat:null};
  const emit=(name,extra={})=>{events.push({name,...extra});if(events.length>60)events.shift()};
  function syncClues(){state.clueDetails=state.clues.map(id=>CLUES.find(c=>c.id===id)).filter(Boolean)}
  function syncGallery(){state.stats.unique=state.gallery.length}
@@ -53,6 +65,93 @@ function create(saved={},options={}){
     state.scene.clue={...c,x:1.78,z:8.8,y:1.2};
   }
  }
+ // Threat state is independent of the immutable authored anomaly; saves cannot inject an entity.
+ function initThreat(saved=null){
+  state.threat=null;
+  const e=state.scene?.entity,id=e?.kind==='monster'&&monsterId(state.anomalyId)===e.monsterId?e.monsterId:null;
+  if(!id||state.status!=='playing')return;
+  const ox=clamp(finite(e.x,0),-1.85,1.85),oz=clamp(finite(e.z,8),.55,11.35);
+  const q={id,x:ox,z:oz,originX:ox,originZ:oz,targetX:ox,targetZ:oz,phase:'idle',active:true,elapsed:0,warning:0,phaseTime:0,focusTime:0,hit:false,patrolDir:1,hint:MONSTERS[id].hint};
+  if(saved&&saved.id===id){
+   Object.assign(q,{x:clamp(finite(saved.x,ox),-1.85,1.85),z:clamp(finite(saved.z,oz),.55,11.35),targetX:clamp(finite(saved.targetX,ox),-2.03,2.03),targetZ:clamp(finite(saved.targetZ,oz),.55,11.55),phase:['idle','warning','chase','retreat','caught'].includes(saved.phase)?saved.phase:'idle',elapsed:clamp(finite(saved.elapsed,0),0,86400),warning:clamp(finite(saved.warning,0),0,10),phaseTime:clamp(finite(saved.phaseTime,0),0,86400),focusTime:clamp(finite(saved.focusTime,0),0,10),hit:saved.hit===true,patrolDir:saved.patrolDir===-1?-1:1});
+   // Untrusted or older saves must not re-enter an unsafe attack state during the grace period.
+   if(q.elapsed<3&&(q.phase==='chase'||q.phase==='warning')){q.phase='idle';q.warning=0;q.phaseTime=0}
+   if(q.hit&&(q.phase==='chase'||q.phase==='warning')){q.phase='retreat';q.warning=0;q.phaseTime=0}
+   if(q.phase==='chase'&&q.warning<1.1){q.phase='warning';q.phaseTime=0}
+  }
+  state.threat=q;
+  if(!saved)emit('monster_spawn',{id,x:q.x,z:q.z,hint:q.hint});
+ }
+ function monsterEvent(name,q,extra={}){emit(name,{id:q.id,x:q.x,z:q.z,hint:q.hint,...extra})}
+ function threatPhase(q,phase){q.phase=phase;q.phaseTime=0}
+ function retreat(q){if(q.phase!=='retreat'){threatPhase(q,'retreat');q.warning=0;q.focusTime=0;monsterEvent('monster_retreat',q)}}
+ function approach(q,tx,tz,speed,dt){
+  let dx=tx-q.x,dz=tz-q.z,dist=Math.hypot(dx,dz);
+  if(dist<.02)return;
+  let move=Math.min(dist,speed*dt);
+  q.x=clamp(q.x+dx/dist*move,-1.85,1.85);q.z=clamp(q.z+dz/dist*move,.55,11.35);
+ }
+ function updateThreat(input,dt,playerSpeed){
+  const q=state.threat,p=state.player;if(!q||state.status!=='playing'||dt<=0)return;
+  const def=MONSTERS[q.id];if(!def)return;
+  q.elapsed=Math.min(86400,q.elapsed+dt);q.phaseTime+=dt;
+  const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz);
+  const gaze=dist<.15?1:(dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/dist;
+  const lit=input.flashlight!==false,within=dist<=def.range,atLift=safeZone(p);
+  if(q.phase==='caught'){if(q.phaseTime>=.65)retreat(q);return}
+  if(atLift){
+   if(q.phase==='warning'||q.phase==='chase')retreat(q);
+  }
+  if(q.phase==='retreat'){
+   if(q.id!=='elevator')approach(q,q.originX,q.originZ,1.30,dt);
+   if(Math.hypot(q.x-q.originX,q.z-q.originZ)<.08||q.phaseTime>9||q.id==='elevator'){q.x=q.originX;q.z=q.originZ;threatPhase(q,'idle')}
+   return;
+  }
+  if(q.hit)return; // At most one encounter decreases stability in a floor.
+  if(q.id==='reflection'){
+   if(!atLift&&within&&gaze>.84)q.focusTime=Math.min(4,q.focusTime+dt);
+   else q.focusTime=Math.max(0,q.focusTime-dt*2);
+  }
+  // Patrol doors even before aggression, never outrun a walking player.
+  if(q.id==='doorman'&&q.phase==='idle'&&!atLift){
+   q.z=clamp(q.z+q.patrolDir*.50*dt,3.20,9.75);
+   if(q.z>=9.74)q.patrolDir=-1;if(q.z<=3.21)q.patrolDir=1;
+  }
+  // Distinct sensory triggers. A monster may be visibly present during its grace period.
+  let trigger=false;
+  if(!atLift&&q.elapsed>=3){
+   switch(q.id){
+    case'faceless':trigger=within&&gaze<.58;break;
+    case'stair':trigger=within&&playerSpeed>2.35;break;
+    case'crawler':trigger=within&&lit&&gaze>.15;break;
+    case'doorman':trigger=dist<(q.phase==='chase'?2.85:def.range);break;
+    case'mimic':trigger=within&&gaze<.38&&(playerSpeed>.25||q.phase==='chase');break;
+    case'chalk':trigger=within&&!lit;break;
+    case'elevator':trigger=within;break;
+    case'reflection':trigger=within&&gaze>.84&&q.focusTime>=1.25;break;
+   }
+  }
+  if(q.phase==='idle'){
+   if(trigger){threatPhase(q,'warning');q.warning=0;monsterEvent('monster_warning',q)}
+   return;
+  }
+  if(!trigger){if(q.phase==='warning'||q.phase==='chase')retreat(q);return}
+  if(q.phase==='warning'){
+   q.warning+=dt;
+   if(q.warning>=1.1)threatPhase(q,'chase');
+   return; // explicit warning precedes pursuit or contact; no movement/harm during warning.
+  }
+  if(q.phase!=='chase')return;
+  q.targetX=p.x;q.targetZ=p.z;
+  if(q.id!=='elevator')approach(q,p.x,p.z,def.speed,dt);
+  // Recompute after movement. Neither the entity nor its hit volume blocks traversal.
+  if(!atLift&&q.elapsed>=3&&q.warning>=1.1&&Math.hypot(q.x-p.x,q.z-p.z)<.62){
+   q.hit=true;threatPhase(q,'caught');let before=state.stability,damage=Math.min(def.damage,Math.max(0,before-1));
+   state.stability=Math.max(1,before-damage);state.streak=0;
+   monsterEvent('monster_hit',q,{damage,stability:state.stability});
+   if(before>30&&state.stability<=30)emit('low',{stability:state.stability});
+  }
+ }
  function chooseRound(){
   state.sceneSeed=mix(state.runSeed,state.round+163);
   // Both classes appear during the first two floors, and no class repeats more than twice.
@@ -61,10 +160,18 @@ function create(saved={},options={}){
   if(state.normalRun>=2)isAnomaly=true;if(state.anomalyRun>=2)isAnomaly=false;
   state.anomalyId=null;
   if(isAnomaly&&catalog.size){
-   let recent=new Set(state.seen.slice(-6)),eligible=data.anomalies.filter(a=>!state.gallery.includes(a.id)&&!state.seen.includes(a.id));
-   if(!eligible.length)eligible=data.anomalies.filter(a=>!state.seen.includes(a.id));
-   if(!eligible.length)eligible=data.anomalies.filter(a=>!recent.has(a.id));
-   if(!eligible.length)eligible=data.anomalies;
+   const recent=new Set(state.seen.slice(-6));
+   const monsters=data.anomalies.filter(a=>monsterId(a.id)),regular=data.anomalies.filter(a=>!monsterId(a.id));
+   let since=0;for(let i=state.seen.length-1;i>=0&&!monsterId(state.seen[i]);i--)since++;
+   // Dedicated rare contextual selection; no monster before round 2, no monster on normal floors.
+   // The long-run pity threshold prevents endless runs from missing every creature.
+   const firstMonster=state.round>=3&&state.seen.length>=1&&!state.seen.some(monsterId);
+   const wantsMonster=state.round>=2&&monsters.length>0&&(firstMonster||unit(mix(state.sceneSeed,117))<.14||since>=9);
+   const base=wantsMonster?monsters:regular.length?regular:monsters;
+   let eligible=base.filter(a=>!state.gallery.includes(a.id)&&!state.seen.includes(a.id));
+   if(!eligible.length)eligible=base.filter(a=>!state.seen.includes(a.id));
+   if(!eligible.length)eligible=base.filter(a=>!recent.has(a.id));
+   if(!eligible.length)eligible=base;
    const pool=eligible.filter(a=>!recent.has(a.id));if(pool.length)eligible=pool;
    let chosen=typeof data.pick==='function'?data.pick(mix(state.sceneSeed,42),eligible,recent):eligible[Math.floor(unit(mix(state.sceneSeed,42))*eligible.length)];
    const id=typeof chosen==='string'?chosen:chosen?.id;
@@ -73,10 +180,10 @@ function create(saved={},options={}){
   }
   if(state.anomalyId){state.anomalyRun++;state.normalRun=0;state.seen.push(state.anomalyId);if(state.seen.length>500)state.seen.shift()}else{state.normalRun++;state.anomalyRun=0}
   state.clueId=state.mode==='story'&&CLUE_BY_FLOOR[state.floor]&&!state.clues.includes(CLUE_BY_FLOOR[state.floor])?CLUE_BY_FLOOR[state.floor]:null;
-  state.inspected=[];state.player={...SPAWN};walking=0;refreshScene(false);
+  state.inspected=[];state.player={...SPAWN};walking=0;refreshScene(false);initThreat();
  }
  function resetRun(mode){
-  Object.assign(state,{status:'reference',mode:cleanMode(mode),floor:13,round:0,stability:100,correct:0,mistakes:0,streak:0,clues:[],clueDetails:[],seen:[],ending:null,lastFeedback:null,normalRun:0,anomalyRun:0,cycles:0,runSeconds:0,inspected:[],anomalyId:null,clueId:null,player:{...SPAWN}});
+  Object.assign(state,{status:'reference',mode:cleanMode(mode),floor:13,round:0,stability:100,correct:0,mistakes:0,streak:0,clues:[],clueDetails:[],seen:[],ending:null,lastFeedback:null,normalRun:0,anomalyRun:0,cycles:0,runSeconds:0,inspected:[],anomalyId:null,clueId:null,player:{...SPAWN},threat:null});
   state.runSeed=mix(baseSeed,state.stats.runs+1);state.sceneSeed=mix(state.runSeed,7);walking=0;secondFraction=0;
   refreshScene(true);
  }
@@ -88,13 +195,14 @@ function create(saved={},options={}){
   state.status='playing';chooseRound();emit('lift');emit('enter');return{ok:true,state};
  }
  function reset(){
-  state.status='title';state.scene=null;state.ending=null;state.lastFeedback=null;state.player={...SPAWN};events.length=0;return state;
+  state.status='title';state.scene=null;state.ending=null;state.lastFeedback=null;state.player={...SPAWN};state.threat=null;events.length=0;return state;
  }
  function setSettings(p){state.settings=settingsOf({...state.settings,...p,...(typeof p?.motion==='boolean'?{reducedMotion:!p.motion}:{})});return state.settings}
  function nearLift(){return (state.status==='playing'||state.status==='reference')&&state.player.z<2.15}
  function solidAt(x,z){
   // Side furniture may block movement, but the central corridor always remains traversable.
   if(Math.abs(x)<1.31)return false;
+  if(Math.abs(x)>1.72&&[2.70,5.97,9.17].some(z0=>Math.abs(z-z0)<.23))return true;
   for(const p of state.scene?.props||[]){if(p?.hidden||!Number.isFinite(p.x)||!Number.isFinite(p.z)||Math.abs(p.x)<1.6)continue;
    const r={bench:.42,plant:.25,bin:.26,chair:.34,stroller:.42,parcel:.24,box:.27,bicycle:.4,umbrella:.13}[p.kind];
    if(!r)continue;let scale=clamp(finite(p.scale,1),.45,1.5);
@@ -113,11 +221,11 @@ function create(saved={},options={}){
   let nx=clamp(p.x+dx,-2.03,2.03),nz=clamp(p.z+dz,.55,11.55),ox=p.x,oz=p.z;
   if(!solidAt(nx,p.z))p.x=nx;if(!solidAt(p.x,nz))p.z=nz;
   walking+=Math.hypot(p.x-ox,p.z-oz);if(walking>=.63){walking%=.63;emit('footstep',{x:p.x,z:p.z})}
-  if(state.status==='playing'){state.runSeconds+=d;secondFraction+=d;if(secondFraction>=1){state.stats.playSeconds+=Math.floor(secondFraction);secondFraction%=1}}
+  if(state.status==='playing'){updateThreat(input,d,d>0?Math.hypot(p.x-ox,p.z-oz)/d:0);state.runSeconds+=d;secondFraction+=d;if(secondFraction>=1){state.stats.playSeconds+=Math.floor(secondFraction);secondFraction%=1}}
   return state;
  }
  function ending(id){
-  state.status='ended';state.ending=ENDINGS.find(e=>e.id===id)||ENDINGS[3];addUnique(state.endings,state.ending.id);
+  state.status='ended';state.threat=null;state.ending=ENDINGS.find(e=>e.id===id)||ENDINGS[3];addUnique(state.endings,state.ending.id);
   if(id==='home'||id==='truth'||id==='loop')state.stats.completed++;
   state.stats.bestStreak=Math.max(state.stats.bestStreak,state.streak);
   if(state.mode==='endless')state.stats.endlessBest=Math.max(state.stats.endlessBest,state.correct);
@@ -151,7 +259,7 @@ function create(saved={},options={}){
   add('wall-clock','Годинник','На циферблаті: '+(sc.clock?.time||'—')+'.',2.15,7.72,{y:2.05,kind:'clock'});
   add('wall-poster',sc.poster?.title||'Оголошення',sc.poster?.body||'Напис можна роздивитися зблизька.',2.20,5.77,{y:1.61,kind:'poster'});
   add('elevator','Ліфт','Табло: '+(sc.elevator?.number||sc.display||state.floor)+'.',0,.19,{y:1.55,kind:'lift'});
-  if(sc.entity&&sc.entity.kind!=='none')add('entity','Постать','Зверни увагу на силует і його поведінку.',sc.entity.x,sc.entity.z,{y:1.3,kind:sc.entity.kind});
+  if(sc.entity&&sc.entity.kind!=='none'){const q=state.threat;add('entity',q?'Незвична постать':'Постать',q?q.hint:'Зверни увагу на силует і його поведінку.',q?q.x:sc.entity.x,q?q.z:sc.entity.z,{y:1.3,kind:sc.entity.kind})}
   if(sc.clue&&!state.clues.includes(sc.clue.id))add(sc.clue.id,sc.clue.title||'Доказ',sc.clue.body||'Знайдений доказ.',sc.clue.x,sc.clue.z,{y:finite(sc.clue.y,1.1),clue:true,kind:'clue'});
   return t;
  }
@@ -174,7 +282,7 @@ function create(saved={},options={}){
  }
  function drainEvents(){const out=events;events=[];return out}
  function serialize(){
-  return{v:1,seed:baseSeed,settings:{...state.settings},stats:{...state.stats},gallery:[...state.gallery],found:[...state.found],endings:[...state.endings],run:{status:state.status,mode:state.mode,player:{...state.player},floor:state.floor,round:state.round,stability:state.stability,correct:state.correct,mistakes:state.mistakes,streak:state.streak,clues:[...state.clues],seen:[...state.seen],ending:state.ending?.id||null,lastFeedback:state.lastFeedback?{...state.lastFeedback}:null,runSeed:state.runSeed,sceneSeed:state.sceneSeed,anomalyId:state.anomalyId,clueId:state.clueId,normalRun:state.normalRun,anomalyRun:state.anomalyRun,cycles:state.cycles,runSeconds:state.runSeconds,inspected:[...state.inspected]}};
+  return{v:1,seed:baseSeed,settings:{...state.settings},stats:{...state.stats},gallery:[...state.gallery],found:[...state.found],endings:[...state.endings],run:{status:state.status,mode:state.mode,player:{...state.player},floor:state.floor,round:state.round,stability:state.stability,correct:state.correct,mistakes:state.mistakes,streak:state.streak,clues:[...state.clues],seen:[...state.seen],ending:state.ending?.id||null,lastFeedback:state.lastFeedback?{...state.lastFeedback}:null,runSeed:state.runSeed,sceneSeed:state.sceneSeed,anomalyId:state.anomalyId,clueId:state.clueId,normalRun:state.normalRun,anomalyRun:state.anomalyRun,cycles:state.cycles,runSeconds:state.runSeconds,inspected:[...state.inspected],threat:state.threat?{...state.threat}:null}};
  }
  function restore(){
   if(source.v!==1)return;
@@ -185,10 +293,10 @@ function create(saved={},options={}){
   if(state.status==='playing'&&(state.stability<=0||state.floor<=7)){state.status='title';state.scene=null;state.ending=null}
   if(state.status==='ended'&&!state.ending)state.status='title';
   if(state.status==='reference')refreshScene(true);
-  else if(state.status==='playing'||state.status==='ended')refreshScene(false);
-  if(state.status==='title'){state.scene=null;state.ending=null}
+  else if(state.status==='playing'||state.status==='ended'){refreshScene(false);initThreat(r.threat)}
+  if(state.status==='title'){state.scene=null;state.ending=null;state.threat=null}
  }
  restore();return{state,start,begin,reset,step,inspect,focus,decide,nearLift,serialize,setSettings,drainEvents};
 }
-root.FLOOR13_GAME={create,CLUES,ENDINGS,SETTINGS,VERSION:1};
+root.FLOOR13_GAME={create,CLUES,ENDINGS,SETTINGS,MONSTERS,VERSION:1};
 })(typeof window==='undefined'?globalThis:window);
