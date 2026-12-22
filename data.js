@@ -11,13 +11,13 @@ const A=(id,title,category,severity,description,apply)=>{
  anomalies.push(a);byId.set(id,a);
 };
 const prop=(id,kind,x,z,extra={})=>({id,kind,x,z,...extra});
-const door=(id,side,z,label,color='#596971',extra={})=>({id,side,z,label,color,open:false,missing:false,wrongSide:false,height:2.05,width:.90,handleSide:side==='left'?'right':'left',eye:true,rotation:0,...extra});
+const door=(id,side,z,label,color='#715f4e',extra={})=>({id,side,z,label,color,open:false,missing:false,wrongSide:false,height:2.05,width:.90,handleSide:side==='left'?'right':'left',eye:true,rotation:0,...extra});
 function baseline(floor=7,seed=0){
  const f=Number.isFinite(Number(floor))?Math.trunc(Number(floor)):7;
  const label=n=>String(f*10+n);
  return {
  floor:f,display:String(f),
- doors:[door('l1','left',3.25,label(1),'#596971'),door('r1','right',3.25,label(2),'#655d54'),door('l2','left',6.55,label(3),'#605d63'),door('r2','right',6.55,label(4),'#59666a'),door('l3','left',9.75,label(5),'#6b675a'),door('r3','right',9.75,label(6),'#5c6668')],
+ doors:[door('l1','left',3.25,label(1),'#715f4e'),door('r1','right',3.25,label(2),'#5e4b3b'),door('l2','left',6.55,label(3),'#8c6c4c'),door('r2','right',6.55,label(4),'#4f5250'),door('l3','left',9.75,label(5),'#6a493a'),door('r3','right',9.75,label(6),'#48494a')],
  props:[
  prop('bench','bench',-1.90,1.95,{color:'#655448'}),
  prop('plant','plant',1.95,2.25,{color:'#52644c'}),
@@ -30,15 +30,15 @@ function baseline(floor=7,seed=0){
  prop('lamp','lamp',0,4.80,{y:2.57,color:'#d9d4b2'}),
  prop('parcel','parcel',1.87,10.65,{color:'#a58b68'})
  ],
- light:{color:'#dad7bb',intensity:.86,flicker:0},
- wall:{color:'#9a9c90',stripe:'#607e7c',damp:false},
- ceiling:{color:'#bcc1b3',height:2.65},
- floorStyle:{color:'#6b7472',pattern:'tile'},
+ light:{color:'#e2d5b1',intensity:.86,flicker:0},
+ wall:{color:'#d2d0bd',stripe:'#557460',damp:false},
+ ceiling:{color:'#d0d1c3',height:2.65},
+ floorStyle:{color:'#858782',pattern:'terrazzo'},
  window:{view:'city',color:'#788b9b',caption:''},
  mirror:{mode:'normal',label:''},
  clock:{time:'23:41',reverse:false},
  poster:{title:'БУДИНКОВИЙ КОМІТЕТ',body:'Не залишайте речі на сходах',color:'#ded8ba'},
- elevator:{number:String(f),buttons:'1 2 3 4 5 6 7 8 9',open:false,passenger:false,color:'#a0a49d'},
+ elevator:{number:String(f),buttons:'1 2 3 4 5 6 7 8 9',open:false,passenger:false,color:'#777d71'},
  entity:{kind:'none',x:0,z:10.8},
  tags:[]
  };
@@ -86,11 +86,11 @@ arch('target-door','Білий круг на дверях',1,'На перших 
 arch('cross-door','Косий знак',1,'На дальніх правих дверях намальовано велике «×».',s=>D(s,'r3',{symbol:'×'}));
 arch('spiral-doors','Однакові спіралі',2,'На трьох дверях ліворуч повторюється спіраль, неначе мітка.',s=>{for(const d of s.doors)if(d.side==='left')d.symbol='◎'});
 arch('arrow-door','Стрілка в квартиру',1,'Другі праві двері позначені великою стрілкою вгору, якої не було.',s=>D(s,'r2',{symbol:'↑'}));
-arch('door-door','Двері з номером ЛІФТ',2,'На других лівих дверях замість номера написано «ЛІФТ», а полотно нагадує метал.',s=>D(s,'l2',{label:'ЛІФТ',color:'#a0a49d'}));
+arch('door-door','Двері з номером ЛІФТ',2,'На других лівих дверях замість номера написано «ЛІФТ», а полотно нагадує метал.',s=>D(s,'l2',{label:'ЛІФТ',color:'#777d71'}));
 arch('tiny-and-open','Відчинені крихітні двері',2,'Дальні праві двері стали маленькими й відчиненими.',s=>D(s,'r3',{height:1.08,width:.59,open:true}));
 arch('opposite-doors','Змінені кольори й бік',2,'Перші двері обох сторін помінялися місцями, разом із кольорами та номерами.',s=>{const l=s.doors[0],r=s.doors[1];[l.label,r.label]=[r.label,l.label];[l.color,r.color]=[r.color,l.color]});
 arch('brass-threshold','Золотий поріг',1,'Дальні двері справа сяють латунним кольором, на них немає вічка.',s=>D(s,'r3',{color:'#c5a257',eye:false}));
-arch('door-merged','Подвоєні двері',3,'На місці середньої лівої квартири видно два вузькі полотна з однаковим номером.',s=>{D(s,'l2',{width:.55,z:6.12});extra(s,door('copy','left',6.89,s.doors.find(d=>d.id==='l2').label,'#605d63',{width:.55}))});
+arch('door-merged','Подвоєні двері',3,'На місці середньої лівої квартири видно два вузькі полотна з однаковим номером.',s=>{D(s,'l2',{width:.55,z:6.12});extra(s,door('copy','left',6.89,s.doors.find(d=>d.id==='l2').label,s.doors.find(d=>d.id==='l2').color,{width:.55}))});
 /* Familiar objects and material traces. */
 obj('bench-missing','Порожнє місце лавки',1,'Звична лавка біля ліфта відсутня.',s=>hide(s,'bench'));
 obj('bench-duplicated','Дві лавки',2,'Біля вікна з’явилася друга точна копія лавки.',s=>add(s,'second-bench','bench',-1.90,10.72,{color:'#655448'}));
@@ -150,18 +150,18 @@ material('red-stripe','Інша смуга на стіні',1,'Зелено-сі
 material('no-stripe','Зникла межа фарби',1,'У стіни тепер суцільне забарвлення без знайомої зеленої смуги.',s=>s.wall.stripe=s.wall.color);
 material('blue-walls','Усі стіни сині',2,'Стіни перефарбовані в синій колір, наче інший будинок.',s=>{s.wall.color='#677eae';s.wall.stripe='#344f87'});
 material('yellow-walls','Жовта фарба',2,'Стіни стали гірчично-жовтими, смуги змінилися на руді.',s=>{s.wall.color='#b5a06a';s.wall.stripe='#8e6c40'});
-material('black-walls','Темний тунель',3,'Стіни стали майже чорними, а смуга — світлою.',s=>{s.wall.color='#34383c';s.wall.stripe='#c1c3bc'});
+material('black-walls','Темний тунель',3,'Стіни стали майже чорними, а зелена смуга — світлою.',s=>{s.wall.color='#34383c';s.wall.stripe='#c1c3bc'});
 material('low-ceiling','Стеля опустилася',3,'Стеля неприродно низька, світильник також опустився.',s=>{s.ceiling.height=2.12;P(s,'lamp',{y:2.05})});
 material('high-ceiling','Стеля зникла вгорі',3,'Стеля стала набагато вищою, лампа висить у далечині над головою.',s=>{s.ceiling.height=4.28;P(s,'lamp',{y:4.15})});
 material('black-ceiling','Чорна стеля',2,'Стеля, яка була світлою, стала майже чорною.',s=>s.ceiling.color='#20252f');
 material('blue-ceiling','Синя стеля',1,'Уся стеля над коридором стала яскраво-синьою.',s=>s.ceiling.color='#365b9c');
-material('checker-floor','Шахова підлога',2,'Підлога перетворилася із звичайної плитки на шахівницю.',s=>{s.floorStyle.pattern='checker';s.floorStyle.color='#757b86'});
-material('red-carpet','Червоний килим',2,'Замість сірої плитки всю підлогу вкриває червоний килим.',s=>{s.floorStyle.pattern='carpet';s.floorStyle.color='#7e3f4d'});
-material('dark-carpet','Темний килим',2,'Зникли шви плитки, під ногами темно-синє ворсисте покриття.',s=>{s.floorStyle.pattern='carpet';s.floorStyle.color='#273c60'});
+material('checker-floor','Шахова підлога',2,'Підлога перетворилася зі звичного сірого терраццо на шахівницю.',s=>{s.floorStyle.pattern='checker';s.floorStyle.color='#757b86'});
+material('red-carpet','Червоний килим',2,'Замість сірої мозаїчної підлоги весь коридор вкриває червоний килим.',s=>{s.floorStyle.pattern='carpet';s.floorStyle.color='#7e3f4d'});
+material('dark-carpet','Темний килим',2,'Замість сірої мозаїчної підлоги під ногами темно-синє ворсисте покриття.',s=>{s.floorStyle.pattern='carpet';s.floorStyle.color='#273c60'});
 material('flood-floor','Вода під ногами',3,'Увесь коридор залитий водою, яка відбиває холодне світло.',s=>{s.floorStyle.pattern='water';s.floorStyle.color='#577f98'});
-material('white-floor','Зовсім біла плитка',1,'Така сама плитка стала майже білою.',s=>s.floorStyle.color='#e4e8df');
-material('yellow-floor','Підлога з іржавим відтінком',1,'Плитка на підлозі набула незвичного рудого кольору.',s=>s.floorStyle.color='#a18464');
-material('palette-inverted','Переплутані кольори',2,'Стеля стала сіро-зеленою, плитка — кольору світлої стелі.',s=>{s.ceiling.color='#6b7472';s.floorStyle.color='#bcc1b3';s.wall.stripe='#b3b6a8'});
+material('white-floor','Зовсім біла плитка',1,'Звична сіра мозаїчна підлога стала майже білою.',s=>s.floorStyle.color='#e4e8df');
+material('yellow-floor','Підлога з іржавим відтінком',1,'Мозаїчна підлога набула незвичного рудого кольору.',s=>s.floorStyle.color='#a18464');
+material('palette-inverted','Переплутані кольори',2,'Стеля стала сірою, а мозаїчна підлога — кольору світлої стелі.',s=>{s.ceiling.color='#858782';s.floorStyle.color='#d0d1c3';s.wall.stripe='#b3b6a8'});
 /* Apartment numbers, notices and time. */
 note('door-one-different','Квартира 999',1,'Номер на перших лівих дверях став 999 замість природного номера поверху.',s=>D(s,'l1',{label:'999'}));
 note('door-one-negative','Від’ємна квартира',1,'Другі праві двері отримали номер −17.',s=>D(s,'r2',{label:'−17'}));

@@ -26,7 +26,7 @@ let titleScene=null;
 try{titleScene=DATA.baseline?.(7,1337)||DATA.makeScene(7,null,1337)}catch(_){titleScene=st().scene}
 const previewPlayer={x:0,z:1.1,yaw:0,pitch:.025};
 const cuts=[
- {label:"23:47 · ПОВЕРНЕННЯ ДОДОМУ",text:"Ти повертаєшся до дев’ятиповерхівки. На вулиці тихо. У твоєму під’їзді горить лише одна лампа."},
+ {label:"23:47 · ПОВЕРНЕННЯ ДОДОМУ",text:"Ти повертаєшся до своєї дев’ятиповерхової панельки. На вулиці тихо. У під’їзді пахне вогкістю та старою фарбою."},
  {label:"23:48 · ЛІФТ",text:"Ти натискаєш кнопку 7. Ліфт здригається. Десь за металевими дверима хтось повільно видихає."},
  {label:"23:49 · СЬОМИЙ ПОВЕРХ",text:"Запам’ятай цей коридор. Якщо побачиш щось, чого тут не було, їдь вгору. Якщо все звичне — вниз."}
 ];
@@ -43,7 +43,7 @@ function modalHead(label,title,back="back"){return '<div class="modal-header"><d
 function modalFooter(label="Назад"){return '<div class="section-footer">'+button(label,"back","primary")+'</div>'}
 function canResume(){return ["reference","playing","transition"].includes(st().status)}
 function titlePanel(){let resume=canResume(), s=st();
- return '<div class="title-brand"><img src="./brand.svg" alt=""> АРХІВ БУДИНКУ / 1.0</div><h1 class="game-title">ПОВЕРХ<span>13</span></h1><div class="title-rule"></div><p class="tagline">Ліфт показав поверх, якого не існує.<br>Спостерігай. Порівнюй. Не помиляйся.</p><div class="menu-buttons">'+
+ return '<div class="title-brand"><img src="./brand.svg" alt=""> АРХІВ БУДИНКУ / 1.1</div><h1 class="game-title">ПОВЕРХ<span>13</span></h1><div class="title-rule"></div><p class="tagline">Ліфт показав поверх, якого не існує.<br>Спостерігай. Порівнюй. Не помиляйся.</p><div class="menu-buttons">'+
  (resume?button("Продовжити","resume","primary","ПОВЕРХ "+safe(s.floor)):button("Почати історію","story","primary","ЗАЙТИ"))+
  (resume?button("Нова історія","story","secondary","З ПОЧАТКУ"):"")+
  button("Нескінченний режим","endless","secondary","ЦИКЛИ")+
