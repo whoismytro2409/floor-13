@@ -21,14 +21,15 @@ let flashlight=restored?.flashlight!==false;
 const reducedSystem=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
 const motion=()=>settings.motion!==false&&!reducedSystem();
 let panel="title",returnPanel="title",active=false,last=0,frame=0,saveAgo=0,toastTimer=0,captionTimer=0,transitionTimer=0,ambientAgo=0;
+let gait=0,gaitAmount=0;
 let stage=0,cutMode="story",endedPending=false,inspectData=null,gallerySelected=null,galleryFilter="all",oldScene=null,oldPlayer=null,transitionStart=0,transitionSpan=1000,pendingEnding=null;
 let titleScene=null;
 try{titleScene=DATA.baseline?.(7,1337)||DATA.makeScene(7,null,1337)}catch(_){titleScene=st().scene}
 const previewPlayer={x:0,z:1.1,yaw:0,pitch:.025};
 const cuts=[
- {label:"23:47 · ПОВЕРНЕННЯ ДОДОМУ",text:"Ти повертаєшся до своєї дев’ятиповерхової панельки. На вулиці тихо. У під’їзді пахне вогкістю та старою фарбою."},
- {label:"23:48 · ЛІФТ",text:"Ти натискаєш кнопку 7. Ліфт здригається. Десь за металевими дверима хтось повільно видихає."},
- {label:"23:49 · СЬОМИЙ ПОВЕРХ",text:"Запам’ятай цей коридор. Якщо побачиш щось, чого тут не було, їдь вгору. Якщо все звичне — вниз."}
+ {label:"23:47 · ПОВЕРНЕННЯ ДОДОМУ",text:"23:47. Ти повертаєшся додому. У дворі темно. Двері під’їзду зачиняються за спиною. Сьомий поверх. Як завжди."},
+ {label:"23:48 · ЛІФТ",text:"Кнопка «7» загорілася. Кабіна сіпається, чути скрегіт троса. Ліфт їде довше, ніж мав би."},
+ {label:"23:49 · СЬОМИЙ ПОВЕРХ",text:"Це твій звичайний поверх. Запам’ятай під’їзд до найменших деталей. Якщо щось змінилося — вгору. Якщо ні — вниз."}
 ];
 function notify(text,ms=2600){const el=$("toast");el.textContent=String(text||"");el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},ms)}
 function caption(text,duration){const el=$("subtitle"),modal=$("overlay-subtitle");clearTimeout(captionTimer);el.hidden=modal.hidden=true;if(!settings.subtitles||!text)return;let target=active?el:modal;target.textContent=text;target.hidden=false;captionTimer=setTimeout(()=>{el.hidden=modal.hidden=true},clamp(Number(duration)||3000,900,8000))}
@@ -43,7 +44,7 @@ function modalHead(label,title,back="back"){return '<div class="modal-header"><d
 function modalFooter(label="Назад"){return '<div class="section-footer">'+button(label,"back","primary")+'</div>'}
 function canResume(){return ["reference","playing","transition"].includes(st().status)}
 function titlePanel(){let resume=canResume(), s=st();
- return '<div class="title-brand"><img src="./brand.svg" alt=""> АРХІВ БУДИНКУ / 1.1</div><h1 class="game-title">ПОВЕРХ<span>13</span></h1><div class="title-rule"></div><p class="tagline">Ліфт показав поверх, якого не існує.<br>Спостерігай. Порівнюй. Не помиляйся.</p><div class="menu-buttons">'+
+ return '<div class="title-brand"><img src="./brand.svg" alt=""> АРХІВ БУДИНКУ / 1.2</div><h1 class="game-title">ПОВЕРХ<span>13</span></h1><div class="title-rule"></div><p class="tagline">Ліфт показав поверх, якого не існує.<br>Спостерігай. Порівнюй. Не помиляйся.</p><div class="menu-buttons">'+
  (resume?button("Продовжити","resume","primary","ПОВЕРХ "+safe(s.floor)):button("Почати історію","story","primary","ЗАЙТИ"))+
  (resume?button("Нова історія","story","secondary","З ПОЧАТКУ"):"")+
  button("Нескінченний режим","endless","secondary","ЦИКЛИ")+
@@ -127,17 +128,21 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){persist();
 window.addEventListener("pagehide",persist);window.addEventListener("resize",()=>renderer.resize?.(),{passive:true});window.visualViewport?.addEventListener("resize",()=>renderer.resize?.(),{passive:true});
 window.addEventListener("floor13subtitle",e=>caption(e.detail?.text,e.detail?.durationMs));
 document.addEventListener("floor13subtitle",e=>caption(e.detail?.text,e.detail?.durationMs));
-function draw(ts){frame=requestAnimationFrame(draw);const dt=last?clamp((ts-last)/1000,0,.05):0;last=ts;const t=ts/1000;let ss=st(),scene=ss.scene||titleScene,player=ss.player||previewPlayer,trans=0;
+function draw(ts){frame=requestAnimationFrame(draw);const dt=last?clamp((ts-last)/1000,0,.05):0;last=ts;const t=ts/1000;let ss=st(),scene=ss.scene||titleScene,player=ss.player||previewPlayer,trans=0,walking=false;
  if(active&&!transitionStart&&["reference","playing"].includes(ss.status)){
   let mx=(keys.d?1:0)-(keys.a?1:0)+pads[0].x,mz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-pads[0].y,
   lx=((keys.arrowright?1:0)-(keys.arrowleft?1:0)+pads[1].x)*1.8*dt+drag.dx,ly=-pads[1].y*1.3*dt+drag.dy;
   drag.dx=drag.dy=0;let len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}
-  game.step({moveX:mx,moveZ:mz,lookX:clamp(lx,-.75,.75),lookY:clamp(ly,-.45,.45),sprint:!!keys.shift},dt);ss=st();scene=ss.scene||scene;player=ss.player||player;
-  ambientAgo+=dt;if(ambientAgo>=.15){ambientAgo=0;try{AUDIO?.ambient?.(scene,player,{walking:Math.hypot(mx,mz)>.1})}catch(_){}}
+  const px=player.x,pz=player.z;game.step({moveX:mx,moveZ:mz,lookX:clamp(lx,-.75,.75),lookY:clamp(ly,-.45,.45),sprint:!!keys.shift},dt);ss=st();scene=ss.scene||scene;player=ss.player||player;const traveled=Math.hypot(player.x-px,player.z-pz);walking=traveled>0.0005;gait+=traveled*9.0;
+  ambientAgo+=dt;if(ambientAgo>=.15){ambientAgo=0;try{AUDIO?.ambient?.(scene,player,{walking})}catch(_){}}
   events();updateHUD();saveAgo+=dt;if(saveAgo>4)persist()
- }else if(panel==="title"||panel==="cutscene"){scene=titleScene||scene;player={...previewPlayer,yaw:motion()?.1*Math.sin(t*.17):0,pitch:0};}
+ }else if(panel==="title"||panel==="cutscene"){scene=titleScene||scene;
+  const shot=panel==="cutscene"?[{x:0,z:1.15,yaw:0,pitch:.015},{x:.08,z:2.1,yaw:Math.PI,pitch:.035},{x:-.25,z:7.7,yaw:.12,pitch:-.02}][Math.min(2,stage)]:{x:.20,z:1.05,yaw:-.035,pitch:.025};
+  player={...previewPlayer,...shot,yaw:shot.yaw+(motion()?.022*Math.sin(t*.21):0),pitch:shot.pitch+(motion()?.007*Math.sin(t*.32):0)};
+ }
  if(transitionStart){let prog=clamp((ts-transitionStart)/transitionSpan,0,1);trans=Math.sin(Math.PI*prog);if(prog<.48&&oldScene){scene=oldScene;player=oldPlayer}}
- try{if(scene)renderer.draw(scene,player,{time:t,flashlight,quality:settings.quality,brightness:settings.brightness,motion:motion(),transition:trans})}catch(e){if(!draw.error){draw.error=true;console.error(e);notify("Помилка зображення. Спробуй перезапустити гру.")}}
+ gaitAmount+=(walking&&motion()&&!transitionStart?1-gaitAmount:-gaitAmount)*Math.min(1,dt*10);let view=player;if(active&&!transitionStart&&motion()&&gaitAmount>.001){view={...player,y:(Number(player.y)||1.63)+Math.sin(gait)*.022*gaitAmount,pitch:(player.pitch||0)+Math.sin(gait*.5)*.004*gaitAmount};}
+ try{if(scene)renderer.draw(scene,view,{time:t,flashlight,quality:settings.quality,brightness:settings.brightness,motion:motion(),transition:trans})}catch(e){if(!draw.error){draw.error=true;console.error(e);notify("Помилка зображення. Спробуй перезапустити гру.")}}
  if(active&&st().status==="ended"&&!transitionStart&&!endedPending){endedPending=true;showPanel("ended")}
 }
 applySettings();renderPanel();requestAnimationFrame(draw);

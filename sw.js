@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='floor13-v1.1',FILES=['./','./index.html','./style.css','./game.js','./data.js','./engine.js','./render.js','./audio.js','./floor13-voice-uk.mp3','./brand.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='floor13-v1.2',FILES=['./','./index.html','./style.css','./game.js','./data.js','./engine.js','./render.js','./audio.js','./floor13-voice-uk-v12.mp3','./brand.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const base=new URL(self.registration.scope),path=f=>new URL(f,base);
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(f=>new Request(path(f),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('floor13-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

@@ -1,18 +1,22 @@
-/* FLOOR 13 / ПОВЕРХ 13 — restrained procedural spatial sound and 26
- * pre-rendered Ukrainian TTS cues. Lada, Mykyta and Tetiana (Piper, uk_UA).
- * Public dataset CC0: https://huggingface.co/rhasspy/piper-voices/tree/main/uk/uk_UA/ukrainian_tts/medium
- * All runtime audio is local and unlocked only on a gesture; no microphone.
+/* FLOOR 13 v1.2 / ПОВЕРХ 13 — original, restrained procedural spatial sound,
+ * freshly rendered with three high-quality uk_UA Piper voices by Roman Stasyshyn.
+ * Mykyta-high, Tetiana-high, Oleksa-high (Apache-2.0; Ukrainian TTS Datasets).
+ * https://huggingface.co/RomanStasyshyn/uk_UA-mykyta-high
+ * https://huggingface.co/RomanStasyshyn/uk_UA-tetiana-high
+ * https://huggingface.co/RomanStasyshyn/uk_UA-oleksa-high
+ * Piper 1.9.2 offline rendering; directed clause timing, breaths, reflections,
+ * intercom/radio EQ; generated audio only, no runtime remote TTS or microphone.
  */
 (()=>{
 'use strict';
-const cues=Object.freeze({"intro":[0.0,4.129887,"Герой","Майже вдома. Сьомий поверх, і нарешті тиша.",1],"intro2":[4.389887,4.10254,"Герой","Я точно натискав сьомий. Звідки тут тринадцять?",1],"lift":[8.752426,2.533016,"Ліфт","Ліфт прибув. Будь ласка, виходьте.",0],"enter":[11.545442,3.529388,"Герой","Тут щось не так. Треба оглянутися.",1],"reference":[15.33483,4.445125,"Герой","Запам’ятати кожну дрібницю. Це може врятувати.",1],"inspect":[20.039955,2.707256,"Герой","Треба придивитися уважніше.",1],"clue":[23.007211,3.310476,"Герой","Це не випадковість. Треба запам’ятати.",1],"decision":[26.577687,1.745714,"Ліфт","Оберіть напрямок руху.",0],"correct":[28.583401,1.374195,"Ліфт","Рух дозволено.",0],"wrong":[30.217596,2.697732,"Ліфт","Помилка маршруту. Поверх повторюється.",0],"low":[33.175329,3.011202,"Герой","Я вже не певен, що прокинувся.",1],"neighbor":[36.446531,3.150113,"Сусідка","Ви чого тут стоїте? Додому йдіть.",2],"neighbor2":[39.856644,3.022812,"Сусідка","Ви ж уже приходили. Я пам’ятаю.",2],"neighbor3":[43.139456,2.292154,"Сусідка","Не дивіться на двері навпроти.",2],"child":[45.69161,1.362585,"Тихий голос","Ви мене бачите?",0],"child2":[47.314195,1.745714,"Тихий голос","Мені теж треба додому.",0],"radio":[49.319909,4.177234,"Радіо","Не виходьте з ліфта, якщо чуєте цей голос.",1],"radio2":[53.757143,3.405941,"Радіо","Світло вимкнеться. Не йдіть за звуком.",1],"whisper":[57.423084,1.463447,"Шепіт","Не обертайся.",2],"whisper2":[59.146531,1.536735,"Шепіт","Це не твій поверх.",2],"wrongfloor":[60.943265,3.046032,"Ліфт","Тринадцятий поверх. Повторюю: тринадцятий.",0],"ending_escape":[64.249297,3.356689,"Герой","Я вдома. Нарешті... чи ні?",1],"ending_trapped":[67.865986,3.85873,"Ліфт","Подорож триває. Будь ласка, залишайтеся у кабіні.",0],"ending_secret":[71.984717,3.638141,"Невідомий голос","Тепер ви знаєте. Але не всі двері варто відчиняти.",2],"ending_loop":[75.882857,4.265079,"Герой","Я пам’ятаю цей звук. Усе починається знову.",1],"doorvoice":[80.407937,2.43093,"За дверима","Не відчиняйте. Не зараз.",2]});
+const cues=Object.freeze({"intro":[0.0,4.815374,"Герой","Майже вдома. Сьомий поверх, і нарешті тиша.",1,"close"],"intro2":[5.075374,4.841451,"Герой","Я точно натискав сьомий. Звідки тут тринадцять?",1,"fear"],"lift":[10.176825,3.427483,"Ліфт","Ліфт прибув. Будь ласка, виходьте.",2,"lift"],"enter":[13.864308,3.850703,"Герой","Тут щось не так. Треба оглянутися.",1,"fear"],"reference":[17.975011,4.384399,"Герой","Запам’ятати кожну дрібницю. Це може врятувати.",1,"close"],"inspect":[22.61941,2.789569,"Герой","Треба придивитися уважніше.",1,"close"],"inspect2":[25.66898,2.437642,"Герой","Може, я щось пропустив?",1,"close"],"inspect3":[28.366621,3.599683,"Герой","Стривай. Раніше цього не було?",1,"fear"],"clue":[32.226304,3.817052,"Герой","Це не випадковість. Треба запам’ятати.",1,"fear"],"clue2":[36.303356,2.579864,"Герой","Тепер ясно. Це слід.",1,"close"],"decision":[39.14322,2.080136,"Ліфт","Оберіть напрямок руху.",2,"lift"],"correct":[41.483356,1.520907,"Ліфт","Рух дозволено.",2,"lift"],"correct2":[43.264263,1.838821,"Ліфт","Маршрут підтверджено.",2,"lift"],"wrong":[45.363084,3.912925,"Ліфт","Помилка маршруту. Поверх повторюється.",2,"lift"],"wrong2":[49.536009,3.926667,"Ліфт","Не той напрямок. Система повертає вас.",2,"lift"],"low":[53.722676,3.556553,"Герой","Я вже не певен, що прокинувся.",1,"fear"],"low2":[57.539229,3.826304,"Герой","Треба триматися. Це лише поверх.",1,"fear"],"neighbor":[61.625533,3.349478,"Сусідка","Ви чого тут стоїте? Додому йдіть.",0,"neighbor"],"neighbor2":[65.235011,3.757415,"Сусідка","Ви ж уже приходили. Я пам’ятаю.",0,"neighbor"],"neighbor3":[69.252426,2.485397,"Сусідка","Не дивіться на двері навпроти.",0,"neighbor"],"neighbor4":[71.997823,2.284218,"Сусідка","Хто вам сказав, що тут сьомий?",0,"neighbor"],"child":[74.542041,1.739728,"Тихий голос","Ви мене бачите?",0,"presence"],"child2":[76.541769,2.49161,"Тихий голос","Мені теж треба додому.",0,"presence"],"child3":[79.293379,2.345624,"Тихий голос","Не залишайте мене тут.",0,"presence"],"radio":[81.899002,4.409932,"Радіо","Не виходьте з ліфта, якщо чуєте цей голос.",1,"radio"],"radio2":[86.568934,4.374286,"Радіо","Світло вимкнеться. Не йдіть за звуком.",2,"radio"],"radio3":[91.20322,3.859773,"Радіо","Диспетчер на зв’язку. Який у вас поверх?",2,"radio"],"whisper":[95.322993,2.084172,"Шепіт","Не обертайся.",0,"whisper"],"whisper2":[97.667166,2.05873,"Шепіт","Це не твій поверх.",2,"presence"],"whisper3":[99.985896,1.968254,"Шепіт","Ти вже вдома.",0,"whisper"],"whisper4":[102.21415,2.861542,"Шепіт","Я чую тебе.",2,"whisper"],"wrongfloor":[105.335692,4.430159,"Ліфт","Тринадцятий поверх. Повторюю: тринадцятий.",2,"lift"],"ending_escape":[110.02585,4.138639,"Герой","Я вдома. Нарешті… чи ні?",1,"close"],"ending_trapped":[114.42449,4.683719,"Ліфт","Подорож триває. Будь ласка, залишайтеся у кабіні.",2,"lift"],"ending_secret":[119.368209,4.693424,"Невідомий голос","Тепер ви знаєте. Але не всі двері варто відчиняти.",0,"presence"],"ending_loop":[124.321633,5.105578,"Герой","Я пам’ятаю цей звук. Усе починається знову.",1,"fear"],"doorvoice":[129.687211,3.008435,"За дверима","Не відчиняйте. Не зараз.",0,"door"],"doorvoice2":[132.955646,2.128934,"За дверима","Ви мене впізнаєте?",2,"door"]});
 const W=window;
-const src=new URL('floor13-voice-uk.mp3',document.currentScript?.src||document.baseURI).href;
+const src=new URL('floor13-voice-uk-v12.mp3',document.currentScript?.src||document.baseURI).href;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const now=()=>performance.now();
 const ranks={intro:3,intro2:3,reference:3,lift:2,wrongfloor:4,enter:1,inspect:0,clue:3,decision:0,correct:3,wrong:4,low:4,neighbor:3,neighbor2:3,neighbor3:3,child:3,child2:3,radio:3,radio2:3,whisper:2,whisper2:2,doorvoice:3,ending_escape:5,ending_trapped:5,ending_secret:5,ending_loop:5};
 const repeated={inspect:12000,decision:6000,enter:5000,lift:1100,neighbor:10000,child:10000,radio:10000,whisper:9000,clue:2000,low:18000};
-const alternatives={neighbor:['neighbor','neighbor2','neighbor3'],child:['child','child2'],radio:['radio','radio2'],whisper:['whisper','whisper2']};
+const alternatives={neighbor:['neighbor','neighbor2','neighbor3','neighbor4'],child:['child','child2','child3'],radio:['radio','radio2','radio3'],whisper:['whisper','whisper2','whisper3','whisper4'],inspect:['inspect','inspect2','inspect3'],clue:['clue','clue2'],low:['low','low2'],correct:['correct','correct2'],wrong:['wrong','wrong2'],doorvoice:['doorvoice','doorvoice2']};
 let ctx=null,master=null,voiceBus=null,fxBus=null,noiseBuffer=null,loaded=null,decoded=null,enabled=true,voiceEnabled=true,subEnabled=true,unlocked=false,volume=.72;
 let ambientNodes=[],activeFx=new Set(),voice=null,pending=null,serial=0,sceneKey=null,sceneAt=-Infinity,nextAnomaly=Infinity,nextEntity=Infinity,nextDrip=Infinity,nextFoot=0,lastPos=null,lastFoot=-Infinity,lastVoice=-Infinity,captionSerial=0;
 let last=Object.create(null),choice=Object.create(null);
@@ -41,7 +45,7 @@ function unlock(shared){
    ctx=shared?.createGain?shared:C?new C():null;
    if(!ctx)return false;
    master=ctx.createGain();master.gain.value=enabled?volume*.55:0;
-   fxBus=ctx.createGain();fxBus.gain.value=.72;voiceBus=ctx.createGain();voiceBus.gain.value=voiceEnabled?.85:0;
+   fxBus=ctx.createGain();fxBus.gain.value=.72;voiceBus=ctx.createGain();voiceBus.gain.value=voiceEnabled?.96:0;
    fxBus.connect(master);voiceBus.connect(master);
    if(ctx.createDynamicsCompressor){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=14;comp.ratio.value=5;comp.attack.value=.012;comp.release.value=.28;master.connect(comp);comp.connect(ctx.destination)}
    else master.connect(ctx.destination);
@@ -57,7 +61,7 @@ function unlock(shared){
 }
 const available=()=>unlocked&&!!ctx;
 function setMuted(mute){enabled=!mute;if(master)ramp(master.gain,enabled?volume*.55:0);return !enabled}
-function setVoiceEnabled(on){voiceEnabled=!!on;if(voiceBus)ramp(voiceBus.gain,voiceEnabled?.85:0);if(!voiceEnabled)stopVoice(false);return voiceEnabled}
+function setVoiceEnabled(on){voiceEnabled=!!on;if(voiceBus)ramp(voiceBus.gain,voiceEnabled?.96:0);if(!voiceEnabled)stopVoice(false);return voiceEnabled}
 function setSubtitlesEnabled(on){if(subEnabled&&!on)clearSubtitle();subEnabled=!!on;return subEnabled}
 function setVolume(v){volume=clamp(Number(v)||0,0,1);if(master)ramp(master.gain,enabled?volume*.55:0);return volume}
 function disconnect(node){try{node.disconnect()}catch(_){}}
@@ -74,7 +78,7 @@ function say(name,opts={}){
  const [offset,duration,speaker,text]=cue,token=++serial;
  last[name]=lastVoice=time;
  // Captions are independent of the audio toggle, including anomalous sound cues.
- dispatch(text,Math.ceil(duration*1000+200),speaker);
+ dispatch(opts.direction?'['+opts.direction+'] '+text:text,Math.ceil(duration*1000+200),speaker);
  if(!voiceEnabled)return true;
  pending={rank};
  decode().then(buffer=>{
@@ -85,9 +89,9 @@ function say(name,opts={}){
   if(length<=0)return;
   try{
    const source=ctx.createBufferSource(),gain=ctx.createGain(),nodes=[source,gain];
-   source.buffer=buffer;gain.gain.value=clamp(opts.volume??.88,.15,1);
+   source.buffer=buffer;gain.gain.value=clamp(opts.volume??.96,.15,1);
    source.connect(gain);let tail=gain;
-   if(/^radio|^doorvoice|^whisper/.test(key)&&ctx.createBiquadFilter){const filt=ctx.createBiquadFilter();filt.type=key.startsWith('radio')?'bandpass':'lowpass';filt.frequency.value=key.startsWith('radio')?1250:2100;filt.Q.value=.8;tail.connect(filt);tail=filt;nodes.push(filt)}
+   // Room reflections, intercom and radio treatments are already baked into the master bank.
    const p=panNode(opts.side??0,voiceBus);tail.connect(p);if(p!==voiceBus)nodes.push(p);
    voice={source,nodes,rank};source.onended=()=>{if(voice?.source===source)voice=null;nodes.forEach(disconnect)};
    source.start(0,offset,length);
@@ -121,6 +125,9 @@ function sound(name,opts={}){
  if(!available()||!enabled)return;
  const p=clamp(Number(opts.side)||0,-1,1),v=clamp(Number.isFinite(opts.volume)?opts.volume:1,0,1),a=(n)=>n*v;
  switch(name){
+ case 'chime':osc(419,410,.78,a(.07),p,0,'triangle');osc(633,619,.95,a(.045),p,.20);osc(827,785,1.16,a(.025),p,.22);break;
+ case 'hum':osc(48,43,1.85,a(.045),p);osc(49,52,1.65,a(.038),p,0,'triangle');noise(120,1.6,a(.065),p,.05);break;
+ case 'wind':noise(330,1.45,a(.11),p,0,'lowpass');noise(845,1.15,a(.07),p,.48,'bandpass');break;
  case 'bell':case 'lift':case 'wrongfloor':osc(540,535,.52,a(.11),p);osc(812,796,.65,a(.05),p,.04);noise(380,.73,a(.11),p,.13);break;
  case 'doors':case 'door':noise(430,1.15,a(.17),p);osc(78,46,.85,a(.065),p,.15);break;
  case 'footstep':if(now()-lastFoot<210)break;lastFoot=now();noise(250,.15,a(.12),p);osc(68,43,.13,a(.055),p);noise(900,.075,a(.045),p,.11);break;
@@ -155,25 +162,28 @@ function play(name,opts={}){
  return true;
 }
 function clearAmbient(){for(const e of ambientNodes){try{e.source.stop()}catch(_){};e.nodes.forEach(disconnect)}ambientNodes=[]}
-function continuousOsc(freq,amp,type='sine'){
+function continuousOsc(freq,amp,type='sine',side=0){
  try{
- const s=ctx.createOscillator(),g=ctx.createGain();s.type=type;s.frequency.value=freq;g.gain.value=.0001;s.connect(g);g.connect(fxBus);s.start();ramp(g.gain,amp,.8);ambientNodes.push({source:s,nodes:[s,g],gain:g})
+ const s=ctx.createOscillator(),g=ctx.createGain(),p=panNode(side);s.type=type;s.frequency.value=freq;g.gain.value=.0001;s.connect(g);g.connect(p);s.start();ramp(g.gain,amp,.8);ambientNodes.push({source:s,nodes:p===fxBus?[s,g]:[s,g,p],gain:g,amp})
  }catch(_){}
 }
-function continuousNoise(){
+function continuousNoise(hz,amp,side=0,type='lowpass'){
  try{
- const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noiseBuffer;s.loop=true;f.type='lowpass';f.frequency.value=190;g.gain.value=.0001;s.connect(f);f.connect(g);g.connect(fxBus);s.start();ramp(g.gain,.055,.85);ambientNodes.push({source:s,nodes:[s,g,f],gain:g})
+ const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter(),p=panNode(side);s.buffer=noiseBuffer;s.loop=true;f.type=type;f.frequency.value=hz;f.Q.value=.55;g.gain.value=.0001;s.connect(f);f.connect(g);g.connect(p);s.start();ramp(g.gain,amp,.85);ambientNodes.push({source:s,nodes:p===fxBus?[s,g,f]:[s,g,f,p],gain:g,amp})
  }catch(_){}
 }
-function ensureAmbient(){if(!available()||ctx.state!=='running'||ambientNodes.length)return;continuousOsc(52.5,.032);continuousOsc(104.6,.009,'triangle');continuousOsc(132.8,.004,'triangle');continuousNoise()}
-function sideFor(player,x,z){let dx=x-(player?.x??0),dz=z-(player?.z??1),yaw=player?.yaw||0,d=Math.max(.7,Math.hypot(dx,dz));return {side:clamp((dx*Math.cos(yaw)-dz*Math.sin(yaw))/d,-1,1),volume:clamp(1.16/(1+d*.115),.3,1)}}
-function relativeLabel(p){return p<-.28?'ліворуч':p>.28?'праворуч':'поруч'}
+function ensureAmbient(){if(!available()||ctx.state!=='running'||ambientNodes.length)return;continuousOsc(51.3,.024,'sine',-.24);continuousOsc(52.1,.022,'sine',.24);continuousOsc(104.6,.007,'triangle',-.35);continuousNoise(190,.042,0);continuousNoise(935,.013,.24,'bandpass')}
+function sideFor(player,x,z){let dx=x-(player?.x??0),dz=z-(player?.z??1),yaw=player?.yaw||0,d=Math.max(.7,Math.hypot(dx,dz));return {side:clamp((dx*Math.cos(yaw)-dz*Math.sin(yaw))/d,-1,1),forward:(dx*Math.sin(yaw)+dz*Math.cos(yaw))/d,volume:clamp(1.16/(1+d*.115),.3,1)}}
+function relativeLabel(p,forward=0){return p<-.28?'ліворуч':p>.28?'праворуч':forward<-.4?'позаду':forward>.4?'попереду':'поруч'}
 function parseSide(value){if(value==='left')return -1;if(value==='right')return 1;const n=Number(value);return Number.isFinite(n)?clamp(n,-1,1):0}
 function sceneSound(scene,player){
  const info=scene?.sound;if(!info?.kind)return;
- const kind=String(info.kind).toLowerCase(),side=parseSide(info.side);
- const pos=sideFor(player,Number.isFinite(info.x)?info.x:side*2.15,Number.isFinite(info.z)?info.z:7.6);
- const where=relativeLabel(pos.side),options={side:pos.side,volume:pos.volume};
+ const kind=String(info.kind).toLowerCase(),id=String(scene.anomaly?.id||''),side=parseSide(info.side);
+ let x=Number.isFinite(info.x)?info.x:side*2.15,z=Number.isFinite(info.z)?info.z:7.6;
+ if(id.includes('lift'))z=.45;else if(id.includes('wind')||id.includes('pipe'))z=10.7;else if(id==='breath-mirror')z=9.8;else if(id==='knock-door')z=5.7;else if(id.includes('clock'))z=6.4;
+ if(id==='radio-corridor')x=Math.sin(now()*.0012)>0?1.85:-1.85;
+ const pos=sideFor(player,x,z);
+ const where=relativeLabel(pos.side,pos.forward),options={side:pos.side,volume:pos.volume,direction:where};
  let tag,descr;
  if(/whisper|voice|говор|шеп|слів|murmur|talk|cry|laugh/.test(kind)){
   if(/child|cry|smal/.test(kind))say('child',options);
@@ -185,6 +195,9 @@ function sceneSound(scene,player){
  else if(/step|walk|running|крок|ход|біг/.test(kind)){tag='steps';descr='Чужі кроки'}
  else if(/breath|близ|дих|sigh/.test(kind)){tag='breath';descr='Чуже дихання'}
  else if(/scrape|creak|scratch|door|скрип|дряп/.test(kind)){tag='creak';descr='Протяжний скрегіт'}
+ else if(/hum|buzz|гул|дзиж/.test(kind)){tag='hum';descr='Низький електричний гул'}
+ else if(/chime|дзвінок/.test(kind)){tag='chime';descr='Металевий дзвін'}
+ else if(/wind|вітер/.test(kind)){tag='wind';descr='Чутно порив вітру'}
  else if(/clock|tick|годин/.test(kind)){tag='clock';descr='Нерівномірне цокання'}
  else if(/bell|lift|elevator|дзвін/.test(kind)){tag='bell';descr='Сигнал ліфта'}
  else if(/water|drip|вод|кап/.test(kind)){tag='water';descr='Краплі води'}
@@ -205,7 +218,7 @@ function ambient(scene,player,opts={}){
  if(scene.sound?.kind&&t>=nextAnomaly){sceneSound(scene,player);nextAnomaly=t+4800+(Math.abs(Math.sin(t*.00071))*1800)}
  if(t>=nextEntity&&scene.entity&&scene.entity.kind!=='none'&&/neighbor|child|figure|shadow/.test(scene.entity.kind)){
    const e=scene.entity,d=Math.hypot((e.x??0)-player.x,(e.z??8)-player.z);
-   if(d<7.2&&!scene.sound?.kind){const p=sideFor(player,e.x??0,e.z??8);if(/neighbor/.test(e.kind))say('neighbor',p);else if(/child/.test(e.kind))say('child',p);else say('whisper',p)}
+   if(d<7.2&&!scene.sound?.kind){const p=sideFor(player,e.x??0,e.z??8);p.direction=relativeLabel(p.side,p.forward);if(/neighbor/.test(e.kind))say('neighbor',p);else if(/child/.test(e.kind))say('child',p);else say('whisper',p)}
    nextEntity=t+12500;
  }
  // Every normal hall may have a very soft distant pipe/house resonance; not a clue.
