@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Поверх 13"><defs>
+<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36413d"/><stop offset="1" stop-color="#161c1d"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#232e2d"/><stop offset=".45" stop-color="#798278"/><stop offset=".5" stop-color="#181f20"/><stop offset=".55" stop-color="#6d776d"/><stop offset="1" stop-color="#303c38"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#c43c35" stop-opacity=".26"/><stop offset="1" stop-color="#c43c35" stop-opacity="0"/></radialGradient></defs>
+<rect width="96" height="96" rx="18" fill="#111819"/><rect x="10" y="9" width="76" height="79" rx="12" fill="url(#wall)" stroke="#58615a"/>
+<rect x="16" y="15" width="64" height="19" rx="4" fill="#080e10" stroke="#484b47"/><circle cx="48" cy="24" r="29" fill="url(#glow)"/>
+<g stroke="#e66556" stroke-width="3.6" stroke-linecap="square" fill="none"><path d="M32 19h4v10 M48 19h9v5h-7m7 0v5h-9"/></g>
+<rect x="18" y="40" width="60" height="41" rx="2.5" fill="url(#steel)" stroke="#141a1b" stroke-width="1.4"/><path d="M48 40v41" stroke="#0a1011" stroke-width="2"/><path d="M21 43v35m54-35v35" stroke="#8e978860"/><path d="M11 84h74" stroke="#ad9b6d" stroke-opacity=".4"/>
+</svg>

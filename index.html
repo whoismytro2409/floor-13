@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#080b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="ПОВЕРХ 13 — український психологічний хорор. Спостерігай, порівнюй, обирай правильний поверх.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./brand.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css?v=1.0">
+<title>ПОВЕРХ 13 · FLOOR 13</title>
+</head>
+<body>
+<main id="app">
+<canvas id="world" aria-label="Тривимірний коридор будинку" tabindex="0"></canvas>
+<div class="screen-shading" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div class="hud-top">
+   <div class="floor-chip"><small>ПОВЕРХ</small><strong id="floor-number">13</strong><i></i></div>
+   <div class="stability-chip" id="stability-chip"><div><span>СТАБІЛЬНІСТЬ</span><b id="stability-value">100%</b></div><div class="stability-bar"><i id="stability-fill"></i></div><small id="round-label">Цикл 01</small></div>
+   <div class="hud-tools"><button class="icon-button" type="button" id="fullscreen" aria-label="На весь екран" title="На весь екран">⛶</button><button class="icon-button" type="button" id="pause" aria-label="Пауза" title="Пауза">Ⅱ</button></div>
+  </div>
+  <div id="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="hint-line" class="hint-line" hidden></div>
+  <div id="subtitle" class="subtitle" hidden role="status" aria-live="polite"></div>
+  <div id="reference-banner" class="reference-banner" hidden>
+   <span class="eyebrow">ЕТАЛОННИЙ ПОВЕРХ</span><b>Запам’ятай, як тут усе виглядає.</b><p>На інших поверхах порівнюй двері, світло, звуки, предмети й краєвид. Номери квартир змінюються звично разом із поверхом. Докази журналу самі не є аномаліями.</p><button type="button" class="small-action" id="reference-complete">Запам’ятав · увійти в ліфт <span>→</span></button>
+  </div>
+  <div id="interaction" class="interaction">
+   <button type="button" id="inspect" class="action-button"><span class="inspect-symbol">◎</span><span><b>Оглянути</b><small class="key">E</small></span></button>
+   <button type="button" id="flashlight" class="flashlight-button" aria-label="Увімкнути або вимкнути ліхтарик" aria-pressed="true" title="Ліхтарик (F)">◈</button>
+  </div>
+  <div id="lift-controls" class="lift-controls" hidden>
+   <div class="lift-caption"><span class="signal-dot"></span><b>ЛІФТ</b><small>Обери напрямок</small></div>
+   <div class="lift-buttons"><button type="button" id="lift-up" class="lift-button"><span>↑</span><div>Є аномалія<small>UP</small></div></button><button type="button" id="lift-down" class="lift-button"><span>↓</span><div>Немає аномалії<small>DOWN</small></div></button></div>
+  </div>
+  <div class="mobile-controls" aria-label="Сенсорне керування">
+   <div id="move-pad" class="joystick" role="group" aria-label="Рух"><div class="joystick-base"><span class="dir dir-n">⌃</span><span class="dir dir-s">⌄</span><span class="dir dir-w">‹</span><span class="dir dir-e">›</span><i id="move-stick" class="stick"></i></div><small>РУХ</small></div>
+   <div id="look-pad" class="joystick" role="group" aria-label="Огляд"><div class="joystick-base look-base"><span class="dir dir-n">⌃</span><span class="dir dir-s">⌄</span><span class="dir dir-w">‹</span><span class="dir dir-e">›</span><i id="look-stick" class="stick"></i></div><small>ПОГЛЯД</small></div>
+  </div>
+  <div class="desktop-controls">WASD — рух · перетягни мишею — огляд · E — оглянути · F — ліхтарик</div>
+</div>
+<div id="transition" class="transition" hidden aria-hidden="true"><div class="lift-door left"></div><div class="lift-door right"></div><div class="transition-text"><small>ЛІФТ РУХАЄТЬСЯ</small><span id="transition-floor">···</span></div></div>
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Меню гри">
+ <section id="menu-content" class="menu-content" tabindex="-1">
+  <div class="loading"><i></i><p>Ініціалізація будинку…</p></div>
+ </section>
+</div>
+<div id="overlay-subtitle" class="overlay-subtitle" hidden role="status" aria-live="polite"></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+<noscript><div class="noscript">Для гри потрібен JavaScript.</div></noscript>
+</main>
+<script defer src="./data.js?v=1.0"></script>
+<script defer src="./engine.js?v=1.0"></script>
+<script defer src="./render.js?v=1.0"></script>
+<script defer src="./audio.js?v=1.0"></script>
+<script defer src="./game.js?v=1.0"></script>
+</body>
+</html>
